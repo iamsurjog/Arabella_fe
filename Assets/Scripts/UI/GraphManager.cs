@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class ChatGraphBotInteractor : MonoBehaviour
+public class GraphManager : Singleton<GraphManager>
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

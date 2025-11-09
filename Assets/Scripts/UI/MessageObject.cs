@@ -11,19 +11,21 @@ public class MessageObject : MonoBehaviour
     public Image border;
     public TMP_Text username;
     public MarkdownRenderer body;
-
+    private int tryAttempt = 0;
     public Color localColor;
     public SetPreferredSizeBasedOnContent sizeFitter;
     public bool acked = true;
-    void init(bool local, string usernameText, string bodyText) {
+    public void init(bool local, string usernameText, string bodyText) {
         this.local = local;
-        this.usernameText = usernameText;   
+        this.usernameText = usernameText;
         this.bodyText = bodyText;
         sizeFitter.UpdateSizeBasedOnContent();
-        
+        body.Source = bodyText;
+        username.text = usernameText;
+
         if (local) {
-            username.alignment = TextAlignmentOptions.BottomLeft;
-            body.TextMesh.alignment = TextAlignmentOptions.TopLeft;
+            username.alignment = TextAlignmentOptions.BottomRight;
+            body.TextMesh.alignment = TextAlignmentOptions.TopRight;
             acked = false;
             border.color = localColor;
             sendPrompt();
@@ -34,7 +36,32 @@ public class MessageObject : MonoBehaviour
         GUIUtility.systemCopyBuffer = bodyText;
     }
 
-    void sendPrompt() { 
-    
+    void sendPrompt() {
+        tryAttempt++;
+        if (tryAttempt == 1)
+        {
+            StatusManager.SetStatus("Sending Prompt");
+        }
+        else if (tryAttempt <= 3)
+        {
+            StatusManager.SetStatus("Retrying");
+        }
+        else
+        {
+            StatusManager.SetStatus("Failed To Send.");
+            MessageManager.FailedToSendMessage();
+            Destroy(gameObject);
+            return;
+        }
+        ArabellaInteractor.SendPrompt(bodyText, receiveResponse);
+        
+    }
+
+    void receiveResponse(AIResponse resp) {
+        if (resp.response != UnityEngine.Networking.UnityWebRequest.Result.Success) {
+            sendPrompt();
+            return;
+        }
+        MessageManager.RecieveMessage(resp.result);
     }
 }
