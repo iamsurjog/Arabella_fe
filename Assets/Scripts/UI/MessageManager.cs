@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-
+using System.Collections.Generic;
 
 public class MessageManager : Singleton<MessageManager>
 {
@@ -15,6 +15,8 @@ public class MessageManager : Singleton<MessageManager>
     [SerializeField] private MessageObject messageObject;
     [SerializeField] private Transform content;
     [SerializeField] private ScrollRect vp;
+
+    private static List<MessageObject> messages = new List<MessageObject>();
     public static bool localTurn;
     private void Awake()
     {
@@ -26,9 +28,15 @@ public class MessageManager : Singleton<MessageManager>
         submit.onClick.AddListener(SendMessage);
     }
 
-
+    public static void clear() { 
+        var v = messages.ToArray();
+        foreach(var c in v) { 
+            messages.Remove(c);
+            Destroy(c.gameObject);
+        }
+    }
     public static void RecieveMessage(string s) {
-        Instantiate(instance.messageObject, instance.content).init(false, "Arabella", s);
+        messages.Add(Instantiate(instance.messageObject, instance.content).init(false, "Arabella", s));
         localTurn = true;
         StatusManager.ResetStatus();
         instance.vp.ScrollToBottom(); 
@@ -38,13 +46,14 @@ public class MessageManager : Singleton<MessageManager>
         if (!localTurn || instance.inputField.text == "") {
             return;
         }
-        Instantiate(instance.messageObject,instance.content).init(true,"You",instance.inputField.text);
+        messages.Add(Instantiate(instance.messageObject,instance.content).init(true,"You",instance.inputField.text));
         instance.inputField.text = string.Empty;
         localTurn = false;
 
     }
 
-    public static void FailedToSendMessage() { 
+    public static void FailedToSendMessage(MessageObject obj) { 
+        messages.Remove(obj);
         localTurn = true;
     }
 }

@@ -167,7 +167,7 @@ MonoBehaviour:
     Monospace:
       RenderMonospace: 1
       UseCustomFont: 1
-      FontAssetPathRelativeToResources: Noto/Noto Mono/NotoMono-Regular
+      FontAssetPathRelativeToResources: /Fonts/Noto/Noto Mono/NotoMono-Regular
       DrawOverlay: 1
       OverlayColor: {r: 0, g: 0, b: 0, a: 0.23529412}
       OverlayPaddingPixels: 25

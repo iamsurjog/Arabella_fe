@@ -15,7 +15,7 @@ public class MessageObject : MonoBehaviour
     public Color localColor;
     public SetPreferredSizeBasedOnContent sizeFitter;
     public bool acked = true;
-    public void init(bool local, string usernameText, string bodyText) {
+    public MessageObject init(bool local, string usernameText, string bodyText) {
         this.local = local;
         this.usernameText = usernameText;
         this.bodyText = bodyText;
@@ -30,6 +30,7 @@ public class MessageObject : MonoBehaviour
             border.color = localColor;
             sendPrompt();
         }
+        return this;
     }
 
     public void copyToClipboard() {
@@ -49,7 +50,7 @@ public class MessageObject : MonoBehaviour
         else
         {
             StatusManager.SetStatus("Failed To Send.");
-            MessageManager.FailedToSendMessage();
+            MessageManager.FailedToSendMessage(this);
             Destroy(gameObject);
             return;
         }
@@ -62,6 +63,6 @@ public class MessageObject : MonoBehaviour
             sendPrompt();
             return;
         }
-        MessageManager.RecieveMessage(resp.result);
+        MessageManager.RecieveMessage(resp.result.ToString());
     }
 }
